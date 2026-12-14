@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 void main() {
@@ -6,100 +7,287 @@ void main() {
 
 class RaemApp extends StatefulWidget {
   const RaemApp({super.key});
+
   @override
   State<RaemApp> createState() => _RaemAppState();
 }
 
 class _RaemAppState extends State<RaemApp> {
-  bool isArabic = true;
+  late bool isArabic;
+
+  @override
+  void initState() {
+    super.initState();
+    isArabic = WidgetsBinding.instance.platformDispatcher.locale
+            .languageCode ==
+        'ar';
+  }
+
+  void toggleLanguage() {
+    setState(() {
+      isArabic = !isArabic;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
-      home: MyHomePage(
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF090909),
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFFC0C0C0),
+          secondary: Color(0xFF999999),
+          surface: Color(0xFF181818),
+        ),
+        useMaterial3: true,
+      ),
+      home: RaemHome(
         isArabic: isArabic,
-        onToggleLang: () {
-          setState(() {
-            isArabic = !isArabic;
-          });
-        },
+        onLanguageChange: toggleLanguage,
       ),
     );
   }
 }
 
-class MyHomePage extends StatelessWidget {
+class RaemHome extends StatelessWidget {
   final bool isArabic;
-  final VoidCallback onToggleLang;
-  const MyHomePage({super.key, required this.isArabic, required this.onToggleLang});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF24262B),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF24262B),
-        elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.menu, color: Colors.white), onPressed: () {}),
-        title: Text(isArabic ? 'الرئيسية' : 'Home', style: const TextStyle(color: Colors.white)),
-        centerTitle: true,
-        actions: [
-          IconButton(icon: const Icon(Icons.search, color: Colors.white), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.more_vert, color: Colors.white), onPressed: () {}),
-        ],
-      ),
-      body: Column(
-        children: [
-          const SizedBox(height: 25),
-          const CircleAvatar(
-            radius: 43,
-            backgroundColor: Color(0xFF303238),
-            child: Icon(Icons.chat_bubble, size: 42, color: Color(0xFFC0C0C0)),
-          ),
-          const SizedBox(height: 12),
-          const Text('RAEM', style: TextStyle(fontSize: 30, color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 4)),
-          const SizedBox(height: 8),
-          Text(isArabic ? 'اتصال بلا حدود' : 'Connect Without Limits', style: const TextStyle(color: Colors.grey, fontSize: 15)),
-          const SizedBox(height: 30),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(child: _action(icon: Icons.chat_bubble_outline, title: isArabic ? 'محادثة' : 'Chat', subtitle: isArabic ? 'ابدأ محادثة جديدة' : 'Start new chat')),
-                const SizedBox(width: 12),
-                Expanded(child: _action(icon: Icons.group_outlined, title: isArabic ? 'المجموعات' : 'Groups', subtitle: isArabic ? 'انضم للمجموعات' : 'Join groups')),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(child: _action(icon: Icons.forum_outlined, title: isArabic ? 'المنتدى' : 'Forum', subtitle: isArabic ? 'ناقش مع الجميع' : 'Discuss with all')),
-                const SizedBox(width: 12),
-                Expanded(child: GestureDetector(onTap: onToggleLang, child: _action(icon: Icons.language, title: isArabic ? 'English' : 'العربية', subtitle: isArabic ? 'تغيير اللغة' : 'Change Language'))),
-              ],
-            ),
-          ),
-          const Spacer(),
-          Text(isArabic ? 'حديث لك مع RAEM' : 'Talk with RAEM', style: const TextStyle(color: Colors.white70, fontSize: 15)),
-          const SizedBox(height: 20),
-        ],
+  final VoidCallback onLanguageChange;
+
+  const RaemHome({
+    super.key,
+    required this.isArabic,
+    required this.onLanguageChange,
+  });
+
+  void showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: const Color(0xFF444444),
       ),
     );
   }
-  Widget _action({required IconData icon, required String title, required String subtitle}) {
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection:
+          isArabic ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF090909),
+          title: const Text(
+            'RAEM',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 4,
+              color: Color(0xFFC0C0C0),
+            ),
+          ),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              onPressed: onLanguageChange,
+              icon: const Icon(
+                Icons.language,
+                color: Color(0xFFC0C0C0),
+              ),
+              tooltip: 'Language',
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const SizedBox(height: 35),
+
+                Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF202020),
+                    border: Border.all(
+                      color: const Color(0xFFC0C0C0),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.08),
+                        blurRadius: 25,
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.forum_rounded,
+                    size: 52,
+                    color: Color(0xFFC0C0C0),
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                const Text(
+                  'RAEM',
+                  style: TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 8,
+                    color: Color(0xFFC0C0C0),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                Text(
+                  isArabic
+                      ? 'دردش ومكالمات بلا حدود'
+                      : 'Chat and Calls Without Limits',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Colors.white70,
+                  ),
+                ),
+
+                const SizedBox(height: 55),
+
+                buildAction(
+                  context,
+                  icon: Icons.login_rounded,
+                  title: isArabic ? 'تسجيل الدخول' : 'Login',
+                  onTap: () => showMessage(
+                    context,
+                    isArabic
+                        ? 'تسجيل الدخول قريبًا'
+                        : 'Login coming soon',
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                buildAction(
+                  context,
+                  icon: Icons.person_add_alt_1,
+                  title: isArabic
+                      ? 'إنشاء حساب جديد'
+                      : 'Create New Account',
+                  onTap: () => showMessage(
+                    context,
+                    isArabic
+                        ? 'إنشاء الحساب قريبًا'
+                        : 'Account creation coming soon',
+                  ),
+                  filled: true,
+                ),
+
+                const SizedBox(height: 35),
+
+                Row(
+                  children: [
+                    Expanded(child: feature(Icons.chat, isArabic ? 'دردشة' : 'Chat')),
+                    const SizedBox(width: 12),
+                    Expanded(child: feature(Icons.call, isArabic ? 'مكالمات' : 'Calls')),
+                    const SizedBox(width: 12),
+                    Expanded(child: feature(Icons.lock, isArabic ? 'خصوصية' : 'Privacy')),
+                  ],
+                ),
+
+                const SizedBox(height: 55),
+
+                Text(
+                  isArabic
+                      ? 'RAEM — عالمك، تواصلك'
+                      : 'RAEM — Your World, Your Connection',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white38,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildAction(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    bool filled = false,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 58,
+      child: filled
+          ? ElevatedButton.icon(
+              onPressed: onTap,
+              icon: Icon(icon, color: Colors.black),
+              label: Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFC0C0C0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            )
+          : OutlinedButton.icon(
+              onPressed: onTap,
+              icon: Icon(icon, color: const Color(0xFFC0C0C0)),
+              label: Text(
+                title,
+                style: const TextStyle(
+                  color: Color(0xFFC0C0C0),
+                  fontSize: 16,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(
+                  color: Color(0xFF777777),
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget feature(IconData icon, String title) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-      decoration: BoxDecoration(color: const Color(0xFF24262B), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF777777))),
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFF181818),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF333333)),
+      ),
       child: Column(
         children: [
-          Icon(icon, size: 28, color: const Color(0xFFD0D0D0)),
-          const SizedBox(height: 7),
-          Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Icon(icon, color: const Color(0xFFC0C0C0), size: 25),
+          const SizedBox(height: 9),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );
